@@ -50,10 +50,9 @@ export function CartProvider({ children }) {
 
   function decreaseQty(id) {
     setCart((prev) =>
-      prev
-        .map((item) =>
-          item.id === id ? { ...item, quantity: item.quantity - 1 } : item
-        )
+      prev.map((item) =>
+        item.id === id ? { ...item, quantity: item.quantity - 1 } : item
+      )
         .filter((item) => item.quantity > 0)
     );
   }
