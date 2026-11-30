@@ -5,7 +5,7 @@ import CartIcon from './CartIcon'
 
 const Navbar = () => {
   return (
-    <header className='sticky top-0 z-50 flex w-full items-center justify-between bg-background/90 px-4 py-4 backdrop-blur sm:px-6'>
+    <header className='fixed top-0 z-50 flex w-full items-center justify-between bg-background/90 px-4 py-4 backdrop-blur sm:px-6'>
       <Link href={'/'} className='flex items-center gap-2'>
         <Image src={'/images/z-mark.png'} height={30} width={30} alt='z-mark' />
         <span>Zane Shop</span>

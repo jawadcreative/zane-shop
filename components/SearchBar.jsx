@@ -16,7 +16,7 @@ const SearchBar = () => {
     }
 
     return (
-        <form onSubmit={handleSearch} className="flex w-full gap-2 sm:w-auto">
+        <form onSubmit={handleSearch} className="flex w-full gap-2 sm:w-auto pt-16">
             <input
                 type="search"
                 value={search}
