@@ -1,18 +1,48 @@
 "use client"
 
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import { useRouter } from "next/navigation"
 
-const SearchBar = () => {
-    const [search, setSearch] = useState('')
+const SearchBar = ({ initialSearch = '', initialCategory = '' }) => {
+    const [search, setSearch] = useState(initialSearch)
+    const [category, setCategory] = useState(initialCategory)
+    const [categories, setCategories] = useState([])
     const router = useRouter()
+
+    useEffect(() => {
+        async function fetchCategories() {
+            try {
+                const response = await fetch('https://dummyjson.com/products/categories')
+
+                if (!response.ok) {
+                    throw new Error(`Request failed: ${response.status}`)
+                }
+
+                const data = await response.json()
+                setCategories(data)
+            } catch (error) {
+                console.error('Failed to fetch categories:', error)
+            }
+        }
+
+        fetchCategories()
+    }, [])
 
     function handleSearch(e) {
         e.preventDefault()
 
-        if (!search.trim()) return
+        const params = new URLSearchParams()
 
-        router.push(`/products?search=${encodeURIComponent(search.trim())}`)
+        if (search.trim()) {
+            params.set('search', search.trim())
+        }
+
+        if (category) {
+            params.set('category', category)
+        }
+
+        const query = params.toString()
+        router.push(query ? `/products?${query}` : '/products')
     }
 
     return (
@@ -24,6 +54,28 @@ const SearchBar = () => {
                 placeholder="Search products..."
                 className="min-w-0 flex-1 border border-foreground/40 p-2 outline-none sm:w-64 sm:flex-none"
             />
+
+            <select
+                name="category"
+                id="category"
+                value={category}
+                onChange={(e) => setCategory(e.target.value)}
+                className="shrink-0 cursor-pointer border border-foreground/40 bg-background p-2 outline-none sm:w-48"
+            >
+                <option value="">All Categories</option>
+                {categories.map((item) => {
+                    const value = typeof item === 'string' ? item : item.slug
+                    const label = typeof item === 'string'
+                        ? item.replaceAll('-', ' ')
+                        : item.name
+
+                    return (
+                        <option key={value} value={value} className="capitalize">
+                            {label}
+                        </option>
+                    )
+                })}
+            </select>
 
             <button type="submit" className="shrink-0 cursor-pointer border border-foreground bg-foreground px-4 py-2 text-background sm:px-6">Search</button>
         </form>
