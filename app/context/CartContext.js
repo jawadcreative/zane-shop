@@ -1,67 +1,114 @@
 "use client";
-import { createContext, useContext, useEffect, useState } from "react";
-
+import { createContext, useContext, useEffect, useReducer, useState } from "react";
 const CartContext = createContext();
+const initialCart = [];
+
+function cartReducer(state, action) {
+  switch (action.type) {
+    case "ADD": {
+      const exists = state.find(
+        (item) => item.id === action.payload.id
+      );
+
+      if (exists) {
+        return state.map((item) =>
+          item.id === action.payload.id
+            ? { ...item, quantity: item.quantity + 1 }
+            : item
+        );
+      }
+
+      return [
+        ...state,
+        { ...action.payload, quantity: 1 },
+      ];
+    }
+
+    case "REMOVE":
+      return state.filter(
+        (item) => item.id !== action.payload
+      );
+
+    case "INCREASE":
+      return state.map((item) =>
+        item.id === action.payload
+          ? { ...item, quantity: item.quantity + 1 }
+          : item
+      );
+
+    case "DECREASE":
+      return state
+        .map((item) =>
+          item.id === action.payload
+            ? { ...item, quantity: item.quantity - 1 }
+            : item
+        )
+        .filter((item) => item.quantity > 0);
+
+    case "CLEAR":
+      return [];
+
+    default:
+      return state;
+  }
+}
 
 export function CartProvider({ children }) {
-  const [cart, setCart] = useState([]);
+  const [cart, dispatch] = useReducer(cartReducer, initialCart);
   const [loaded, setLoaded] = useState(false);
 
   useEffect(() => {
-    if (!loaded) {
-      try {
-        const saved = localStorage.getItem("cart");
-        if (saved) setCart(JSON.parse(saved));
-      } catch (e) {
-        console.error("Could not read cart", e);
+    try {
+      const saved = localStorage.getItem("cart");
+
+      if (saved) {
+        const parsedCart = JSON.parse(saved);
+
+        if (Array.isArray(parsedCart)) {
+          dispatch({
+            type: "LOAD",
+            payload: parsedCart,
+          });
+        }
       }
-      setLoaded(true);
-      return;
+    } catch (e) {
+      console.error("Could not read cart", e);
     }
+
+    setLoaded(true);
+  }, []);
+
+  useEffect(() => {
+    if (!loaded) return;
 
     localStorage.setItem("cart", JSON.stringify(cart));
   }, [cart, loaded]);
 
   function addToCart(product) {
-    setCart((prev) => {
-      const exists = prev.find((item) => item.id === product.id);
-      if (exists) {
-        return prev.map((item) =>
-          item.id === product.id
-            ? { ...item, quantity: item.quantity + 1 }
-            : item
-        );
-      }
-      return [...prev, { ...product, quantity: 1 }];
-    });
+    dispatch({ type: "ADD", payload: product });
   }
 
   function removeFromCart(id) {
-    setCart((prev) => prev.filter((item) => item.id !== id));
+    dispatch({ type: "REMOVE", payload: id });
   }
 
   function increaseQty(id) {
-    setCart((prev) =>
-      prev.map((item) =>
-        item.id === id ? { ...item, quantity: item.quantity + 1 } : item
-      )
-    );
+    dispatch({ type: "INCREASE", payload: id });
   }
 
   function decreaseQty(id) {
-    setCart((prev) =>
-      prev.map((item) =>
-        item.id === id ? { ...item, quantity: item.quantity - 1 } : item
-      )
-        .filter((item) => item.quantity > 0)
-    );
+    dispatch({ type: "DECREASE", payload: id });
   }
 
   function clearCart() {
-    setCart([]);
+    dispatch({ type: "CLEAR" });
   }
 
-  const totalItems = cart.reduce((sum, item) => sum + item.quantity, 0);
+  const totalItems = cart.reduce(
+    (sum, item) => sum + item.quantity,
+    0
+  );
+
   const totalPrice = cart.reduce(
     (sum, item) => sum + item.price * item.quantity,
     0
