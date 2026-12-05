@@ -5,6 +5,9 @@ const initialCart = [];
 
 function cartReducer(state, action) {
   switch (action.type) {
+    case "LOAD":
+      return action.payload;
+
     case "ADD": {
       const exists = state.find(
         (item) => item.id === action.payload.id
