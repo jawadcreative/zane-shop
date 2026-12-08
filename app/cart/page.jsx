@@ -55,7 +55,7 @@ export default function CartPage() {
 
                         <div className="min-w-0 flex-1">
                             <h2 className="line-clamp-2 font-semibold">{item.name}</h2>
-                            <p className="text-gray-500">${item.price}</p>
+                            <p className="text-gray-500">${(Number(item.price) || 0).toFixed(2)}</p>
                         </div>
 
                         <div className="col-span-2 flex items-center justify-between sm:ml-auto sm:col-span-1 sm:justify-start sm:gap-4">

@@ -3,13 +3,12 @@ import AddToCartButton from "@/components/AddToCartButton"
 import Image from "next/image"
 import { notFound } from "next/navigation"
 import { Suspense } from "react"
-import { getApiUrl } from "@/lib/api"
+import { getProductById } from "@/lib/api"
 
 export async function generateMetadata({ params }) {
     const { id } = await params
-    const res = await fetch(getApiUrl(`products/${encodeURIComponent(id)}`))
-    if (!res.ok) return {}
-    const product = await res.json()
+    const product = await getProductById(id)
+    if (!product) return {}
 
     const description = product.description?.slice(0, 155)
 
@@ -55,20 +54,11 @@ export default function ProductPage({ params }) {
 
 async function ProductDetails({ params }) {
     const { id } = await params
+    const product = await getProductById(id)
 
-    const response = await fetch(
-        getApiUrl(`products/${encodeURIComponent(id)}`)
-    )
-
-    if (response.status === 404) {
+    if (!product) {
         notFound()
     }
-
-    if (!response.ok) {
-        throw new Error(`Failed to fetch product: ${response.status}`)
-    }
-
-    const product = await response.json()
     const jsonLd = {
         "@context": "https://schema.org",
         "@type": "Product",
@@ -112,6 +102,7 @@ async function ProductDetails({ params }) {
             <div className="relative h-90 w-full sm:h-105 lg:h-screen lg:w-1/2">
                 <Image
                     src={product.thumbnail}
+                    unoptimized
                     alt={product.title}
                     fill
                     priority

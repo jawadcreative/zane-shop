@@ -5,6 +5,16 @@ const initialCart = [];
 
 function cartReducer(state, action) {
   switch (action.type) {
+    case "LOAD":
+      return action.payload
+        .filter((item) => item?.id != null)
+        .map((item) => ({
+          ...item,
+          id: Number(item.id),
+          price: Number(item.price) || 0,
+          quantity: Math.max(1, Number(item.quantity) || 1),
+        }));
+
     case "ADD": {
       const exists = state.find(
         (item) => item.id === action.payload.id
@@ -58,6 +68,8 @@ export function CartProvider({ children }) {
   const [loaded, setLoaded] = useState(false);
 
   useEffect(() => {
+    let frameId
+
     try {
       const saved = localStorage.getItem("cart");
 
@@ -75,7 +87,11 @@ export function CartProvider({ children }) {
       console.error("Could not read cart", e);
     }
 
-    setLoaded(true);
+    frameId = requestAnimationFrame(() => setLoaded(true));
+
+    return () => {
+      if (frameId) cancelAnimationFrame(frameId);
+    };
   }, []);
 
   useEffect(() => {
@@ -85,7 +101,17 @@ export function CartProvider({ children }) {
   }, [cart, loaded]);
 
   function addToCart(product) {
-    dispatch({ type: "ADD", payload: product });
+    if (!product?.id) return false;
+
+    dispatch({
+      type: "ADD",
+      payload: {
+        ...product,
+        id: Number(product.id),
+        price: Number(product.price) || 0,
+      },
+    });
+    return true;
   }
 
   function removeFromCart(id) {
@@ -110,7 +136,7 @@ export function CartProvider({ children }) {
   );
 
   const totalPrice = cart.reduce(
-    (sum, item) => sum + item.price * item.quantity,
+    (sum, item) => sum + (Number(item.price) || 0) * item.quantity,
     0
   );
 

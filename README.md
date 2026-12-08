@@ -60,7 +60,7 @@ npm run dev
 
 Open http://localhost:3000 in your browser.
 
-Set `NEXT_PUBLIC_API_URL` in `.env.local` to the API base URL, including its `/api` path.
+Set `NEXT_PUBLIC_API_URL` in `.env.local` to the zane-api base URL, including its `/api` path. Server-only deployments can use `API_URL` instead; the frontend prefers `NEXT_PUBLIC_API_URL` when both are set. The product API retries one slow or temporarily unavailable request to allow a sleeping free-tier service to wake.
 
 ## Available scripts
 
@@ -95,7 +95,7 @@ public/
 
 ## API
 
-Product data is fetched from the API configured by `NEXT_PUBLIC_API_URL`:
+Product data is fetched from the API configured by `NEXT_PUBLIC_API_URL` or server-side `API_URL`:
 
 - Catalog: `<API_BASE_URL>/products`
 - Search and filters: `?q=...&category=...&minPrice=...&maxPrice=...`
