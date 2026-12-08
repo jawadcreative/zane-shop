@@ -106,3 +106,6 @@ Product data is fetched from the API configured by `NEXT_PUBLIC_API_URL` or serv
 
 ## What I Learned
 I learned a lot of new things in Next.js. I had heard about its automatic loading and error handling and custom "not found" pages, but this was the first time I actually implemented them, and it was amazing. I also learned how to fetch APIs on the server side, and how to add an item to a cart. One especially valuable thing was seeing how SEO works in practice. I had used Context before, but this time I understood it much better. 
+
+## HOW TO RUN FRONTEND AND BACKEND LOCALLY.
+To run your frontend and backend locally, open two separate terminals in VS Code. First, navigate to your backend folder, npm run dev to start the backend server. In the second terminal, navigate to your frontend folder, npm run dev to start the frontend. Keep both terminals running. Open the frontend URL http://localhost:3000 in your browser, and make sure your frontend API requests point to your backend URL http://localhost:3000 or Which port you use.
