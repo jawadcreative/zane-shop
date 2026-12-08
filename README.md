@@ -1,6 +1,6 @@
 # Zane Shop
 
-A modern, responsive goods storefront built with Next.js and React. Zane Shop showcases products from the DummyJSON catalog, lets customers search and browse products, and provides a persistent shopping cart.
+A modern, responsive goods storefront built with Next.js and React. Zane Shop showcases products from its API, lets customers search and browse products, and provides a persistent shopping cart.
 
 **Live site:** https://zane-shop.vercel.app
 
@@ -21,7 +21,7 @@ A modern, responsive goods storefront built with Next.js and React. Zane Shop sh
 ## Features
 
 - Animated home page with a bold storefront introduction
-- Product catalog loaded from the DummyJSON API
+- Product catalog loaded from the configured API
 - Product search and paginated browsing
 - Responsive product and detail layouts
 - Individual product pages with ratings, descriptions, pricing, and stock availability
@@ -39,7 +39,7 @@ A modern, responsive goods storefront built with Next.js and React. Zane Shop sh
 - [React 19](https://react.dev/) - UI components
 - [Tailwind CSS 4](https://tailwindcss.com/) - Styling
 - [GSAP](https://gsap.com/) - Animations
-- [DummyJSON](https://dummyjson.com/) - Product catalog API
+- Product API configured with `NEXT_PUBLIC_API_URL`
 - [Vercel](https://vercel.com/) - Hosting and deployment
 
 ## Getting started
@@ -59,6 +59,8 @@ npm run dev
 ```
 
 Open http://localhost:3000 in your browser.
+
+Set `NEXT_PUBLIC_API_URL` in `.env.local` to the API base URL, including its `/api` path.
 
 ## Available scripts
 
@@ -93,13 +95,11 @@ public/
 
 ## API
 
-Product data is fetched at runtime from DummyJSON:
+Product data is fetched from the API configured by `NEXT_PUBLIC_API_URL`:
 
-- Catalog: `https://dummyjson.com/products`
-- Search: `https://dummyjson.com/products/search?q=<query>`
-- Product details: `https://dummyjson.com/products/<id>`
-
-No API key or environment variable is required.
+- Catalog, search, category filtering, and pagination: `<API_BASE_URL>/products`
+- Categories: `<API_BASE_URL>/categories`
+- Product details: `<API_BASE_URL>/products/<id>`
 
 ## What I Learned
 I learned a lot of new things in Next.js. I had heard about its automatic loading and error handling and custom "not found" pages, but this was the first time I actually implemented them, and it was amazing. I also learned how to fetch APIs on the server side, and how to add an item to a cart. One especially valuable thing was seeing how SEO works in practice. I had used Context before, but this time I understood it much better. 
