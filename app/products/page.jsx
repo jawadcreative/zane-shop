@@ -33,6 +33,18 @@ async function ProductList({ searchParams }) {
         ? params.category.trim()
         : ''
 
+    const minPrice = typeof params.minPrice === 'string'
+        ? params.minPrice.trim()
+        : ''
+
+    const maxPrice = typeof params.maxPrice === 'string'
+        ? params.maxPrice.trim()
+        : ''
+
+    const sort = typeof params.sort === 'string'
+        ? params.sort.trim()
+        : ''
+
     const page = Math.max(1, Number(params.page) || 1)
 
     const query = new URLSearchParams({
@@ -41,6 +53,9 @@ async function ProductList({ searchParams }) {
     })
     if (search) query.set('q', search)
     if (category) query.set('category', category)
+    if (minPrice) query.set('minPrice', minPrice)
+    if (maxPrice) query.set('maxPrice', maxPrice)
+    if (sort) query.set('sort', sort)
 
     const response = await fetch(getApiUrl(`products?${query}`))
 
@@ -54,7 +69,7 @@ async function ProductList({ searchParams }) {
         <>
             {products.length > 0 ? (
                 <AnimatedGrid
-                    key={`${search}-${category}-${page}`}
+                    key={`${search}-${category}-${minPrice}-${maxPrice}-${sort}-${page}`}
                     className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 w-full"
                 >
                     {products.map((item) => (
@@ -104,7 +119,7 @@ async function ProductList({ searchParams }) {
             {totalPages > 1 && (
                 <div className="flex justify-center items-center gap-4 mt-12">
                     <Link
-                        href={`/products?page=${page - 1}${search ? `&search=${encodeURIComponent(search)}` : ''}${category ? `&category=${encodeURIComponent(category)}` : ''}`}
+                        href={`/products?page=${page - 1}${search ? `&search=${encodeURIComponent(search)}` : ''}${category ? `&category=${encodeURIComponent(category)}` : ''}${minPrice ? `&minPrice=${encodeURIComponent(minPrice)}` : ''}${maxPrice ? `&maxPrice=${encodeURIComponent(maxPrice)}` : ''}${sort ? `&sort=${encodeURIComponent(sort)}` : ''}`}
                         className={`px-4 py-2 border rounded ${page === 1
                             ? 'pointer-events-none opacity-40'
                             : ''
@@ -119,7 +134,7 @@ async function ProductList({ searchParams }) {
                     </span>
 
                     <Link
-                        href={`/products?page=${page + 1}${search ? `&search=${encodeURIComponent(search)}` : ''}${category ? `&category=${encodeURIComponent(category)}` : ''}`}
+                        href={`/products?page=${page + 1}${search ? `&search=${encodeURIComponent(search)}` : ''}${category ? `&category=${encodeURIComponent(category)}` : ''}${minPrice ? `&minPrice=${encodeURIComponent(minPrice)}` : ''}${maxPrice ? `&maxPrice=${encodeURIComponent(maxPrice)}` : ''}${sort ? `&sort=${encodeURIComponent(sort)}` : ''}`}
                         className={`px-4 py-2 border rounded ${page >= totalPages
                             ? 'pointer-events-none opacity-40'
                             : ''
@@ -158,6 +173,18 @@ async function ProductsContent({ searchParams }) {
         ? params.category
         : ''
 
+    const initialMinPrice = typeof params.minPrice === 'string'
+        ? params.minPrice
+        : ''
+
+    const initialMaxPrice = typeof params.maxPrice === 'string'
+        ? params.maxPrice
+        : ''
+
+    const initialSort = typeof params.sort === 'string'
+        ? params.sort
+        : ''
+
     return (
         <>
             <div className="mb-8 flex flex-col items-stretch justify-between gap-4 sm:mb-10 sm:flex-row sm:items-center sm:gap-5">
@@ -166,9 +193,12 @@ async function ProductsContent({ searchParams }) {
                 </h1>
 
                 <SearchBar
-                    key={`${initialSearch}-${initialCategory}`}
+                    key={`${initialSearch}-${initialCategory}-${initialMinPrice}-${initialMaxPrice}-${initialSort}`}
                     initialSearch={initialSearch}
                     initialCategory={initialCategory}
+                    initialMinPrice={initialMinPrice}
+                    initialMaxPrice={initialMaxPrice}
+                    initialSort={initialSort}
                 />
             </div>
 
