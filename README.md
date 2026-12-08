@@ -97,7 +97,10 @@ public/
 
 Product data is fetched from the API configured by `NEXT_PUBLIC_API_URL`:
 
-- Catalog, search, category filtering, and pagination: `<API_BASE_URL>/products`
+- Catalog: `<API_BASE_URL>/products`
+- Search and filters: `?q=...&category=...&minPrice=...&maxPrice=...`
+- Sorting: `?sort=price_asc|price_desc|name_asc|name_desc|rating`
+- Pagination: `?page=1&limit=16`
 - Categories: `<API_BASE_URL>/categories`
 - Product details: `<API_BASE_URL>/products/<id>`
 
