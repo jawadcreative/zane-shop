@@ -3,6 +3,7 @@ import Image from 'next/image'
 import Link from 'next/link'
 import SearchBar from '@/components/SearchBar'
 import AnimatedGrid from '@/components/AnimatedGrid'
+import { getApiUrl } from '@/lib/api'
 
 const LIMIT = 16
 
@@ -34,25 +35,20 @@ async function ProductList({ searchParams }) {
 
     const page = Math.max(1, Number(params.page) || 1)
 
-    let url
+    const query = new URLSearchParams({
+        page: String(page),
+        limit: String(LIMIT),
+    })
+    if (search) query.set('q', search)
+    if (category) query.set('category', category)
 
-    if (category) {
-        url = `https://dummyjson.com/products/category/${encodeURIComponent(category)}?limit=${LIMIT}&skip=${(page - 1) * LIMIT}`
-    } else if (search) {
-        url = `https://dummyjson.com/products/search?q=${encodeURIComponent(search)}&limit=${LIMIT}&skip=${(page - 1) * LIMIT}`
-    } else {
-        url = `https://dummyjson.com/products?limit=${LIMIT}&skip=${(page - 1) * LIMIT}`
-    }
-
-    const response = await fetch(url)
+    const response = await fetch(getApiUrl(`products?${query}`))
 
     if (!response.ok) {
         throw new Error(`Request failed: ${response.status}`)
     }
 
-    const { products, total } = await response.json()
-
-    const totalPages = Math.ceil(total / LIMIT)
+    const { data: products, totalPages } = await response.json()
 
     return (
         <>
@@ -82,7 +78,7 @@ async function ProductList({ searchParams }) {
                             </h2>
 
                             <p className="text-foreground/60 text-sm capitalize">
-                                {item.category}
+                                {item.category?.name ?? item.category}
                             </p>
 
                             <div className="flex items-center justify-between">

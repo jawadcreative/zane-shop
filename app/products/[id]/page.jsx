@@ -3,14 +3,15 @@ import AddToCartButton from "@/components/AddToCartButton"
 import Image from "next/image"
 import { notFound } from "next/navigation"
 import { Suspense } from "react"
+import { getApiUrl } from "@/lib/api"
 
 export async function generateMetadata({ params }) {
     const { id } = await params
-    const res = await fetch(`https://dummyjson.com/products/${id}`)
+    const res = await fetch(getApiUrl(`products/${encodeURIComponent(id)}`))
     if (!res.ok) return {}
     const product = await res.json()
 
-    const description = product.description.slice(0, 155)
+    const description = product.description?.slice(0, 155)
 
     return {
         title: product.title,
@@ -56,7 +57,7 @@ async function ProductDetails({ params }) {
     const { id } = await params
 
     const response = await fetch(
-        `https://dummyjson.com/products/${id}`
+        getApiUrl(`products/${encodeURIComponent(id)}`)
     )
 
     if (response.status === 404) {
@@ -75,7 +76,7 @@ async function ProductDetails({ params }) {
         image: product.images?.length ? product.images : [product.thumbnail],
         description: product.description,
         sku: product.sku,
-        category: product.category,
+        category: product.category?.name ?? product.category,
         ...(product.brand && {
             brand: { "@type": "Brand", name: product.brand },
         }),
@@ -123,7 +124,7 @@ async function ProductDetails({ params }) {
                 <div className="flex flex-col gap-2 w-full max-w-md">
 
                     <p className="text-sm text-foreground/60 capitalize">
-                        {product.category}
+                        {product.category?.name ?? product.category}
                     </p>
 
                     <h1 className="text-3xl font-bold">

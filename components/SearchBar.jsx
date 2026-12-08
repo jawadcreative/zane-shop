@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react"
 import { useRouter } from "next/navigation"
+import { getApiUrl } from "@/lib/api"
 
 const SearchBar = ({ initialSearch = '', initialCategory = '' }) => {
     const [search, setSearch] = useState(initialSearch)
@@ -12,7 +13,7 @@ const SearchBar = ({ initialSearch = '', initialCategory = '' }) => {
     useEffect(() => {
         async function fetchCategories() {
             try {
-                const response = await fetch('https://dummyjson.com/products/categories')
+                const response = await fetch(getApiUrl('categories'))
 
                 if (!response.ok) {
                     throw new Error(`Request failed: ${response.status}`)
