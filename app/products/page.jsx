@@ -3,7 +3,7 @@ import Image from 'next/image'
 import Link from 'next/link'
 import SearchBar from '@/components/SearchBar'
 import AnimatedGrid from '@/components/AnimatedGrid'
-import { getApiUrl } from '@/lib/api'
+import { fetchApiJson } from '@/lib/api'
 
 const LIMIT = 16
 
@@ -57,13 +57,7 @@ async function ProductList({ searchParams }) {
     if (maxPrice) query.set('maxPrice', maxPrice)
     if (sort) query.set('sort', sort)
 
-    const response = await fetch(getApiUrl(`products?${query}`))
-
-    if (!response.ok) {
-        throw new Error(`Request failed: ${response.status}`)
-    }
-
-    const { data: products, totalPages } = await response.json()
+    const { data: products = [], totalPages = 1 } = await fetchApiJson(`products?${query}`)
 
     return (
         <>
@@ -81,6 +75,7 @@ async function ProductList({ searchParams }) {
                             <div className="relative h-64 bg-foreground/5 rounded-lg overflow-hidden">
                                 <Image
                                     src={item.thumbnail}
+                                    unoptimized
                                     alt={item.title}
                                     fill
                                     sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
@@ -149,6 +144,40 @@ async function ProductList({ searchParams }) {
     )
 }
 
+async function ProductSearchBar({
+    initialSearch,
+    initialCategory,
+    initialMinPrice,
+    initialMaxPrice,
+    initialSort,
+}) {
+    let categories = []
+    let categoryError = false
+
+    try {
+        const response = await fetchApiJson('categories')
+        if (!Array.isArray(response)) {
+            throw new Error('zane-api returned an invalid categories response')
+        }
+        categories = response
+    } catch (error) {
+        console.error('Failed to fetch categories from zane-api:', error)
+        categoryError = true
+    }
+
+    return (
+        <SearchBar
+            initialSearch={initialSearch}
+            initialCategory={initialCategory}
+            initialMinPrice={initialMinPrice}
+            initialMaxPrice={initialMaxPrice}
+            initialSort={initialSort}
+            categories={categories}
+            categoryError={categoryError}
+        />
+    )
+}
+
 export default function ProductsPage({ searchParams }) {
     return (
         <main className="px-4 pb-10 pt-8 sm:px-6 sm:pt-10">
@@ -192,14 +221,16 @@ async function ProductsContent({ searchParams }) {
                     All Products
                 </h1>
 
-                <SearchBar
-                    key={`${initialSearch}-${initialCategory}-${initialMinPrice}-${initialMaxPrice}-${initialSort}`}
-                    initialSearch={initialSearch}
-                    initialCategory={initialCategory}
-                    initialMinPrice={initialMinPrice}
-                    initialMaxPrice={initialMaxPrice}
-                    initialSort={initialSort}
-                />
+                <Suspense fallback={<div className="h-10 w-full animate-pulse bg-foreground/10 sm:w-96" />}>
+                    <ProductSearchBar
+                        key={`${initialSearch}-${initialCategory}-${initialMinPrice}-${initialMaxPrice}-${initialSort}`}
+                        initialSearch={initialSearch}
+                        initialCategory={initialCategory}
+                        initialMinPrice={initialMinPrice}
+                        initialMaxPrice={initialMaxPrice}
+                        initialSort={initialSort}
+                    />
+                </Suspense>
             </div>
 
             <Suspense fallback={<ProductSkeleton />}>

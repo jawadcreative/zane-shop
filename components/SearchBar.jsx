@@ -1,42 +1,23 @@
 "use client"
 
-import { useEffect, useState } from "react"
+import { useState } from "react"
 import { useRouter } from "next/navigation"
-import { getApiUrl } from "@/lib/api"
 
 const SearchBar = ({
     initialSearch = '',
     initialCategory = '',
     initialMinPrice = '',
     initialMaxPrice = '',
-    initialSort = ''
+    initialSort = '',
+    categories = [],
+    categoryError = false,
 }) => {
     const [search, setSearch] = useState(initialSearch)
     const [category, setCategory] = useState(initialCategory)
     const [minPrice, setMinPrice] = useState(initialMinPrice)
     const [maxPrice, setMaxPrice] = useState(initialMaxPrice)
     const [sort, setSort] = useState(initialSort)
-    const [categories, setCategories] = useState([])
     const router = useRouter()
-
-    useEffect(() => {
-        async function fetchCategories() {
-            try {
-                const response = await fetch(getApiUrl('categories'))
-
-                if (!response.ok) {
-                    throw new Error(`Request failed: ${response.status}`)
-                }
-
-                const data = await response.json()
-                setCategories(data)
-            } catch (error) {
-                console.error('Failed to fetch categories:', error)
-            }
-        }
-
-        fetchCategories()
-    }, [])
 
     function handleSearch(e) {
         e.preventDefault()
@@ -76,7 +57,6 @@ const SearchBar = ({
                 placeholder="Search products..."
                 className="min-w-0 flex-1 border border-foreground/40 p-2 outline-none sm:w-64 sm:flex-none"
             />
-
             <select
                 name="category"
                 id="category"
@@ -98,46 +78,11 @@ const SearchBar = ({
                     )
                 })}
             </select>
-
-            <input
-                type="number"
-                name="minPrice"
-                value={minPrice}
-                onChange={(e) => setMinPrice(e.target.value)}
-                min="0"
-                step="0.01"
-                placeholder="Min price"
-                aria-label="Minimum price"
-                className="w-28 border border-foreground/40 bg-background p-2 outline-none"
-            />
-
-            <input
-                type="number"
-                name="maxPrice"
-                value={maxPrice}
-                onChange={(e) => setMaxPrice(e.target.value)}
-                min="0"
-                step="0.01"
-                placeholder="Max price"
-                aria-label="Maximum price"
-                className="w-28 border border-foreground/40 bg-background p-2 outline-none"
-            />
-
-            <select
-                name="sort"
-                value={sort}
-                onChange={(e) => setSort(e.target.value)}
-                className="shrink-0 cursor-pointer border border-foreground/40 bg-background p-2 outline-none"
-                aria-label="Sort products"
-            >
-                <option value="">Default</option>
-                <option value="price_asc">Price: Low to High</option>
-                <option value="price_desc">Price: High to Low</option>
-                <option value="name_asc">Name: A to Z</option>
-                <option value="name_desc">Name: Z to A</option>
-                <option value="rating">Highest Rated</option>
-            </select>
-
+            {categoryError && (
+                <span role="status" className="basis-full text-sm text-foreground/60">
+                    Categories are temporarily unavailable. Search still works; please try again shortly.
+                </span>
+            )}
             <button type="submit" className="shrink-0 cursor-pointer border border-foreground bg-foreground px-4 py-2 text-background sm:px-6">Search</button>
         </form>
     )

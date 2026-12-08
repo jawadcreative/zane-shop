@@ -1,27 +1,23 @@
-import { getApiUrl } from "@/lib/api";
+import { fetchApiJson } from "@/lib/api";
 
 const BASE = "https://zane-shop.vercel.app";
 
 export default async function sitemap() {
     const limit = 50;
-    const firstResponse = await fetch(getApiUrl(`products?page=1&limit=${limit}`));
-    if (!firstResponse.ok) {
-        throw new Error(`Failed to fetch sitemap products: ${firstResponse.status}`);
+    let products = [];
+    try {
+        const firstPage = await fetchApiJson(`products?page=1&limit=${limit}`);
+        const remainingPages = await Promise.all(
+            Array.from({ length: Math.max(0, firstPage.totalPages - 1) }, async (_, index) => {
+                const page = index + 2;
+                const { data = [] } = await fetchApiJson(`products?page=${page}&limit=${limit}`);
+                return data;
+            })
+        );
+        products = [...(firstPage.data ?? []), ...remainingPages.flat()];
+    } catch (error) {
+        console.error("Could not load product URLs for sitemap:", error);
     }
-
-    const firstPage = await firstResponse.json();
-    const remainingPages = await Promise.all(
-        Array.from({ length: Math.max(0, firstPage.totalPages - 1) }, async (_, index) => {
-            const page = index + 2;
-            const response = await fetch(getApiUrl(`products?page=${page}&limit=${limit}`));
-            if (!response.ok) {
-                throw new Error(`Failed to fetch sitemap products: ${response.status}`);
-            }
-            const { data } = await response.json();
-            return data;
-        })
-    );
-    const products = [...firstPage.data, ...remainingPages.flat()];
 
     return [
         { url: BASE, changeFrequency: "weekly", priority: 1 },
