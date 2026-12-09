@@ -3,8 +3,10 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 
 export default function LoginPage() {
+  const router = useRouter();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
@@ -34,7 +36,7 @@ export default function LoginPage() {
         throw new Error(data.error || "Login failed");
       }
 
-      window.location.href = "/";
+      router.push("/");
     } catch (err) {
       setError(err.message || "Something went wrong");
     } finally {
@@ -110,7 +112,7 @@ export default function LoginPage() {
         </form>
 
         <p className="mt-6 text-center text-sm text-foreground/60">
-          Don't have an account?{" "}
+          Don&apos;t have an account?{" "}
           <Link
             href="/register"
             className="font-semibold text-blue-500 hover:text-blue-600"
