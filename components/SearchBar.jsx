@@ -78,6 +78,41 @@ const SearchBar = ({
                     )
                 })}
             </select>
+            <input
+                type="number"
+                min="0"
+                step="0.01"
+                value={minPrice}
+                onChange={(e) => setMinPrice(e.target.value)}
+                placeholder="Min price"
+                aria-label="Minimum price"
+                className="w-28 border border-foreground/40 p-2 outline-none"
+            />
+            <input
+                type="number"
+                min="0"
+                step="0.01"
+                value={maxPrice}
+                onChange={(e) => setMaxPrice(e.target.value)}
+                placeholder="Max price"
+                aria-label="Maximum price"
+                className="w-28 border border-foreground/40 p-2 outline-none"
+            />
+            <select
+                name="sort"
+                id="sort"
+                value={sort}
+                onChange={(e) => setSort(e.target.value)}
+                aria-label="Sort products"
+                className="shrink-0 cursor-pointer border border-foreground/40 bg-background p-2 outline-none"
+            >
+                <option value="">Sort by</option>
+                <option value="price_asc">Price: Low to High</option>
+                <option value="price_desc">Price: High to Low</option>
+                <option value="name_asc">Name: A to Z</option>
+                <option value="name_desc">Name: Z to A</option>
+                <option value="rating">Rating</option>
+            </select>
             {categoryError && (
                 <span role="status" className="basis-full text-sm text-foreground/60">
                     Categories are temporarily unavailable. Search still works; please try again shortly.
