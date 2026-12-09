@@ -32,6 +32,7 @@ export default function LoginPage() {
         throw new Error(await getApiErrorMessage(res, "Login failed"));
       }
 
+      window.dispatchEvent(new Event("auth-state-changed"));
       router.push("/");
     } catch (err) {
       setError(err.message || "Something went wrong");
