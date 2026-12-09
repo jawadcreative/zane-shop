@@ -3,6 +3,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { getApiErrorMessage, getApiUrl } from "@/lib/api";
 
 export default function RegisterPage() {
     const [name, setName] = useState("");
@@ -19,22 +20,17 @@ export default function RegisterPage() {
         setLoading(true);
 
         try {
-            const res = await fetch(
-                `${process.env.NEXT_PUBLIC_API_URL}/auth/register`,
-                {
-                    method: "POST",
-                    headers: {
-                        "Content-Type": "application/json",
-                    },
-                    credentials: "include",
-                    body: JSON.stringify({ name, email, password }),
-                }
-            );
-
-            const data = await res.json();
+            const res = await fetch(getApiUrl("auth/register"), {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                },
+                credentials: "include",
+                body: JSON.stringify({ name, email, password }),
+            });
 
             if (!res.ok) {
-                throw new Error(data.error || "Registration failed");
+                throw new Error(await getApiErrorMessage(res, "Registration failed"));
             }
 
             setSuccess("Account created successfully. Please log in.");
