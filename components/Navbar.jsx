@@ -23,7 +23,7 @@ const Navbar = () => {
       setAuthError('')
 
       try {
-        const response = await fetch("http://localhost:3000/api/auth/me", {
+        const response = await fetch(getApiUrl('/auth/me'), {
           cache: 'no-store',
           credentials: 'include',
           signal,
@@ -62,7 +62,7 @@ const Navbar = () => {
     setLoggingOut(true)
 
     try {
-      const response = await fetch(getApiUrl('auth/logout'), {
+      const response = await fetch(getApiUrl('/auth/logout'), {
         method: 'POST',
         credentials: 'include',
       })
