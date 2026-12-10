@@ -23,7 +23,7 @@ const Navbar = () => {
       setAuthError('')
 
       try {
-        const response = await fetch(getApiUrl('auth/me'), {
+        const response = await fetch("http://localhost:3000/api/auth/me", {
           cache: 'no-store',
           credentials: 'include',
           signal,
@@ -97,7 +97,7 @@ const Navbar = () => {
               type='button'
               onClick={handleLogout}
               disabled={loggingOut}
-              className='hover:text-foreground/70 disabled:cursor-not-allowed disabled:opacity-60'
+              className='hover:text-foreground/70 disabled:cursor-not-allowed disabled:opacity-60 cursor-pointer'
             >
               {loggingOut ? 'Logging out...' : 'Logout'}
             </button>
