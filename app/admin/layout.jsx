@@ -90,6 +90,9 @@ export default function AdminLayout({ children }) {
               >
                 New Product
               </Link>
+              <Link href="/admin/orders" className={pathname === "/admin/orders" ? "font-semibold text-blue-500" : "text-foreground/70 hover:text-foreground leading-none"}>
+                Orders
+              </Link>
             </nav>
           </div>
         </div>

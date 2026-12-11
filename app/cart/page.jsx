@@ -1,6 +1,8 @@
 "use client";
 import Image from "next/image";
 import Link from "next/link";
+import { useState } from "react";
+import { getApiUrl } from "@/lib/api";
 import { useCart } from "@/app/context/CartContext";
 import { useRouter } from "next/navigation";
 
@@ -16,6 +18,9 @@ export default function CartPage() {
         totalPrice,
     } = useCart();
 
+    const [placing, setPlacing] = useState(false);
+    const [error, setError] = useState("");
+
 
     if (!loaded) return <div className="p-10 h-screen w-full flex items-center justify-center">Loading cart...</div>;
 
@@ -30,9 +35,32 @@ export default function CartPage() {
         );
     }
 
-    const handleClick = () => {
-        clearCart()
-        router.push('/checkout')
+    const handleClick = async () => {
+        setPlacing(true)
+        setError("")
+
+        try {
+            const res = await fetch(getApiUrl("/orders"), {
+                method: "POST",
+                credentials: "include",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    items: cart.map((item) => ({ productId: item.id, quantity: item.quantity })),
+                }),
+            })
+
+            if (res.status === 401) return router.push("/login")
+
+            const data = await res.json()
+            if (!res.ok) throw new Error(data.error || "Could not place order")
+
+            clearCart()
+            router.push("/account/orders")
+        } catch (err) {
+            setError(err.message)
+        } finally {
+            setPlacing(false)
+        }
     }
 
     return (
@@ -93,7 +121,10 @@ export default function CartPage() {
                 </button>
                 <p className="text-xl font-bold">Total: ${totalPrice.toFixed(2)}</p>
             </div>
-            <button onClick={handleClick} className="mt-4 w-full cursor-pointer bg-white px-4 py-3 text-black active:scale-95">Complete order ${totalPrice.toFixed(2)}</button>
+            {error && <p className="mt-4 text-red-500">{error}</p>}
+            <button onClick={handleClick} disabled={placing} className="mt-4 w-full cursor-pointer bg-white px-4 py-3 text-black active:scale-95 disabled:opacity-50">
+                {placing ? "Placing order..." : `Complete order $${totalPrice.toFixed(2)}`}
+            </button>
         </main>
     );
 }
