@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
 import { getApiUrl } from "@/lib/api";
 
 export default function MyOrdersPage() {
@@ -32,7 +33,11 @@ export default function MyOrdersPage() {
 
             <div className="flex flex-col gap-4">
                 {orders?.map((order) => (
-                    <div key={order.id} className="rounded-lg border p-4">
+                    <Link
+                        key={order.id}
+                        href={`/orders/${order.id}`}
+                        className="rounded-lg border p-4 transition-colors hover:bg-foreground/5"
+                    >
                         <div className="flex justify-between font-semibold">
                             <span>Order #{order.id}</span>
                             <span>{order.status}</span>
@@ -46,7 +51,7 @@ export default function MyOrdersPage() {
                             ))}
                         </ul>
                         <p className="font-bold">Total: ${Number(order.total).toFixed(2)}</p>
-                    </div>
+                    </Link>
                 ))}
             </div>
         </main>

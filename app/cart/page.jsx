@@ -55,7 +55,7 @@ export default function CartPage() {
             if (!res.ok) throw new Error(data.error || "Could not place order")
 
             clearCart()
-            router.push("/account/orders")
+            router.push("/orders")
         } catch (err) {
             setError(err.message)
         } finally {
