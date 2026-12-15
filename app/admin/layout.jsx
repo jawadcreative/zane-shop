@@ -26,13 +26,13 @@ export default function AdminLayout({ children }) {
         });
 
         if (!res.ok) {
-          router.replace("/login");
+          router.replace("/");
           return;
         }
 
         const payload = await res.json();
         if (payload?.user?.role !== "ADMIN") {
-          router.replace("/login");
+          router.replace("/");
           return;
         }
 
