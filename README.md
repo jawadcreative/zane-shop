@@ -1,8 +1,9 @@
 # Zane Shop
 
-A modern, responsive goods storefront built with Next.js and React. Zane Shop showcases products from its API, lets customers search and browse products, and provides a persistent shopping cart.
+A responsive e-commerce storefront built with Next.js and React. Customers can browse products, create an account, place orders and view their order history. Admins can manage products and update order statuses.
 
 **Live site:** https://zane-shop.vercel.app
+**Backend repo:** [zane-api-neon](https://github.com/jawadcreative/zane-api-neon)
 
 ## Screenshots
 
@@ -20,92 +21,96 @@ A modern, responsive goods storefront built with Next.js and React. Zane Shop sh
 
 ## Features
 
-- Animated home page with a bold storefront introduction
-- Product catalog loaded from the configured API
-- Product search and paginated browsing
-- Responsive product and detail layouts
-- Individual product pages with ratings, descriptions, pricing, and stock availability
-- Add-to-cart notifications and live cart item counts
-- Persistent cart state using browser `localStorage`
-- Quantity controls, item removal, and cart clearing
-- Order total calculation and a successful checkout confirmation
-- GSAP page and product-grid animations
-- SEO metadata, Open Graph images, JSON-LD product data, robots, and sitemap support
-- Accessible navigation and responsive Tailwind CSS styling
+**Customers**
+
+- Register and log in
+- Search, filter, sort and paginate products
+- Product detail pages
+- Persistent cart using `localStorage`
+- Checkout, order history and order details
+
+**Admins**
+
+- Create and edit products
+- Manage orders and change their status
+
+**UI and SEO**
+
+- Responsive design with Tailwind CSS
+- GSAP animations
+- Loading, error and not-found states
+- Metadata, Open Graph images, JSON-LD, robots and sitemap
 
 ## Tech stack
 
-- [Next.js 16](https://nextjs.org/) - App Router framework
-- [React 19](https://react.dev/) - UI components
-- [Tailwind CSS 4](https://tailwindcss.com/) - Styling
-- [GSAP](https://gsap.com/) - Animations
-- Product API configured with `NEXT_PUBLIC_API_URL`
-- [Vercel](https://vercel.com/) - Hosting and deployment
+- Next.js 16 (App Router)
+- React 19
+- Tailwind CSS 4
+- GSAP
+- Deployed on Vercel
 
-## Getting started
+## Run locally
 
-### Prerequisites
+You need Node.js 20.9 or newer for the frontend (the backend needs 22.12 or newer).
 
-- Node.js 18.18 or newer
-- npm
+1. **Start the backend first.** Follow the [zane-api README](https://github.com/jawadcreative/zane-api-neon#readme). It should be running at `http://localhost:3000`.
 
-### Installation
+2. **Clone and install the frontend** in a second terminal:
 
-```bash
-git clone https://github.com/jawadcreative/zane-shop.git
-cd zane-shop
-npm install
-npm run dev
-```
+   ```bash
+   git clone https://github.com/jawadcreative/zane-shop.git
+   cd zane-shop
+   npm install
+   ```
 
-Open http://localhost:3000 in your browser.
+3. **Create a `.env.local` file** in the project root:
 
-Set `NEXT_PUBLIC_API_URL` in `.env.local` to the zane-api base URL, including its `/api` path. Server-only deployments can use `API_URL` instead; the frontend prefers `NEXT_PUBLIC_API_URL` when both are set. The product API retries one slow or temporarily unavailable request to allow a sleeping free-tier service to wake.
+   ```env
+   NEXT_PUBLIC_API_URL=http://localhost:3000/api
+   ```
 
-## Available scripts
+4. **Start the frontend on port 3001:**
+
+   ```bash
+   npm run dev -- -p 3001
+   ```
+
+   Port 3001 matters: the backend's CORS settings allow `http://localhost:3001`. To use another port, set `FRONTEND_URL` in the backend's `.env` to that origin and restart the backend.
+
+5. **Open** http://localhost:3001 in your browser.
+
+## Environment variables
+
+| Variable | Required | Description |
+| --- | --- | --- |
+| `NEXT_PUBLIC_API_URL` | Yes | Base URL of the Zane API, including `/api` |
+| `API_URL` | No | Server-side fallback, used only if `NEXT_PUBLIC_API_URL` is not set |
+
+## Scripts
 
 | Command | Description |
 | --- | --- |
-| `npm run dev` | Start the local development server |
-| `npm run build` | Create an optimized production build |
+| `npm run dev` | Start the development server |
+| `npm run build` | Create a production build |
 | `npm run start` | Start the production server |
 | `npm run lint` | Run ESLint |
-
-## Production build
-
-```bash
-npm run build
-npm run start
-```
 
 ## Project structure
 
 ```text
 app/
-  page.js                 # Home page
-  products/               # Catalog and product detail routes
-  cart/                   # Shopping cart
-  checkout/               # Checkout confirmation
-  context/CartContext.js  # Cart state and localStorage persistence
-components/               # Shared navigation, search, buttons, and animations
-public/
-  images/                 # Brand assets
-  screenshots/            # README screenshots
+  (auth)/       # Login and register
+  products/     # Catalog and product details
+  cart/         # Shopping cart
+  checkout/     # Checkout
+  orders/       # Order history and order details
+  admin/        # Admin products and orders
+  context/      # Cart and toast state
+components/     # Shared UI components
+lib/            # API helpers
+public/         # Images and screenshots
 ```
 
-## API
+## What I learned
 
-Product data is fetched from the API configured by `NEXT_PUBLIC_API_URL` or server-side `API_URL`:
-
-- Catalog: `<API_BASE_URL>/products`
-- Search and filters: `?q=...&category=...&minPrice=...&maxPrice=...`
-- Sorting: `?sort=price_asc|price_desc|name_asc|name_desc|rating`
-- Pagination: `?page=1&limit=16`
-- Categories: `<API_BASE_URL>/categories`
-- Product details: `<API_BASE_URL>/products/<id>`
-
-## What I Learned
-I learned a lot of new things in Next.js. I had heard about its automatic loading and error handling and custom "not found" pages, but this was the first time I actually implemented them, and it was amazing. I also learned how to fetch APIs on the server side, and how to add an item to a cart. One especially valuable thing was seeing how SEO works in practice. I had used Context before, but this time I understood it much better. 
-
-## HOW TO RUN FRONTEND AND BACKEND LOCALLY.
-To run your frontend and backend locally, open two separate terminals in VS Code. First, navigate to your backend folder, npm run dev to start the backend server. In the second terminal, navigate to your frontend folder, npm run dev to start the frontend. Keep both terminals running. Open the frontend URL http://localhost:3000 in your browser, and make sure your frontend API requests point to your backend URL http://localhost:3000 or Which port you use.
+I learned a lot of new things in Next.js. I had heard about its automatic loading and error handling and custom "not found" pages, but this was the first time I actually implemented them, and it was amazing. I also learned how to fetch APIs on the server side, and how to add an item to a cart. One especially valuable thing was seeing how SEO works in practice. I had used Context before, but this time I understood it much better.
