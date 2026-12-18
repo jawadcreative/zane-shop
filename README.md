@@ -27,7 +27,7 @@ A responsive e-commerce storefront built with Next.js and React. Customers can b
 - Search, filter, sort and paginate products
 - Product detail pages
 - Persistent cart using `localStorage`
-- Checkout, order history and order details
+- Shipping and validated demo-payment checkout, order history and order details
 
 **Admins**
 

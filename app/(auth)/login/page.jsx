@@ -33,7 +33,9 @@ export default function LoginPage() {
       }
 
       window.dispatchEvent(new Event("auth-state-changed"));
-      router.push("/");
+      const returnTo = new URLSearchParams(window.location.search).get("next");
+      const safeReturnTo = returnTo === "/checkout" ? returnTo : "/";
+      router.push(safeReturnTo);
     } catch (err) {
       setError(err.message || "Something went wrong");
     } finally {
